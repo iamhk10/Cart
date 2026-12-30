@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # One-time: create android/ and ios/ with the real Flutter tool.
+      - name: Create platform folders
+        if: hashFiles('android/settings.gradle.kts') == ''
+        run: |
+          flutter create --platforms=android,ios --org io.github.iamhk10 --project-name cart .
+          flutter pub get
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A android ios .metadata pubspec.lock
+          git commit -m "Add Android and iOS platform folders (flutter create)"
+          git push
+
+      - name: Check
+        id: check
+        run: |
+          mkdir -p ci-out
+          set +e
+          { flutter --version; flutter pub get; } > ci-out/pub.log 2>&1
+          flutter analyze --no-fatal-infos > ci-out/analyze.log 2>&1; A=$?
+          flutter test > ci-out/test.log 2>&1; T=$?
+          flutter test --update-goldens ci_screens/screens_test.dart > ci-out/screens.log 2>&1
+          flutter build apk --release > ci-out/apk.log 2>&1; B=$?
+          echo "analyze=$A test=$T apk=$B" > ci-out/status.txt
+          cp ci_screens/shots/*.png ci-out/ 2>/dev/null
+          cp pubspec.lock ci-out/
+          [ $A -eq 0 ] && [ $T -eq 0 ] && [ $B -eq 0 ]
+
+      - name: Publish results
+        if: always()
+        run: |
+          cd ci-out
+          git init -q -b ci-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Results for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
