@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/cart_item.dart';
 import '../models/product.dart';
@@ -133,19 +132,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         'Shared from ${AppConstants.appName}';
   }
 
-  Future<void> _share(String text) async {
-    try {
-      await SharePlus.instance.share(ShareParams(text: text));
-    } catch (_) {
-      await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) showSnack(context, 'Product details copied');
-    }
-  }
+  Future<void> _share(String text) =>
+      shareText(context, text, 'Product details copied');
 
-  Future<void> _copy(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) showSnack(context, 'Product details copied');
-  }
+  Future<void> _copy(String text) =>
+      copyText(context, text, 'Product details copied');
 
   @override
   Widget build(BuildContext context) {

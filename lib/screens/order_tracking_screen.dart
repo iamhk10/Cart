@@ -1,7 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../data/catalog.dart';
 import '../models/order.dart';
@@ -80,22 +78,13 @@ class OrderTrackingScreen extends StatelessWidget {
         actions: <Widget>[
           TextButton(
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: text));
-              if (!dialog.mounted) return;
-              showSnack(dialog, 'Receipt copied');
-              Navigator.pop(dialog);
+              await copyText(dialog, text, 'Receipt copied');
+              if (dialog.mounted) Navigator.pop(dialog);
             },
             child: const Text('Copy'),
           ),
           TextButton(
-            onPressed: () async {
-              try {
-                await SharePlus.instance.share(ShareParams(text: text));
-              } catch (_) {
-                await Clipboard.setData(ClipboardData(text: text));
-                if (dialog.mounted) showSnack(dialog, 'Receipt copied');
-              }
-            },
+            onPressed: () => shareText(dialog, text, 'Receipt copied'),
             child: const Text('Share / Print'),
           ),
           FilledButton(

@@ -26,32 +26,26 @@ jobs:
           channel: stable
           cache: true
 
-      # One-time: create android/ and ios/ with the real Flutter tool.
-      - name: Create platform folders
-        if: hashFiles('android/settings.gradle.kts') == ''
-        run: |
-          flutter create --platforms=android,ios --org io.github.iamhk10 --project-name cart .
-          flutter pub get
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A android ios .metadata pubspec.lock
-          git commit -m "Add Android and iOS platform folders (flutter create)"
-          git push
-
       - name: Check
-        id: check
         run: |
           mkdir -p ci-out
           set +e
-          { flutter --version; flutter pub get; } > ci-out/pub.log 2>&1
+          flutter pub get > ci-out/pub.log 2>&1
           flutter analyze --no-fatal-infos > ci-out/analyze.log 2>&1; A=$?
           flutter test > ci-out/test.log 2>&1; T=$?
+          # Screenshots need a named font so button labels render.
+          sed -i "s/fontFamily = null;/fontFamily = 'Roboto';/" lib/theme/app_theme.dart
           flutter test --update-goldens ci_screens/screens_test.dart > ci-out/screens.log 2>&1
+          git checkout lib/theme/app_theme.dart
+          # Exercise the release-signing path with a throwaway key.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/tmp.jks" -storepass tmppass123 -keypass tmppass123 -alias tmp -keyalg RSA -keysize 2048 -validity 1 -dname CN=tmp > /dev/null 2>&1
+          printf 'storeFile=%s\nstorePassword=tmppass123\nkeyAlias=tmp\nkeyPassword=tmppass123\n' "$RUNNER_TEMP/tmp.jks" > android/key.properties
           flutter build apk --release > ci-out/apk.log 2>&1; B=$?
-          echo "analyze=$A test=$T apk=$B" > ci-out/status.txt
+          flutter build appbundle --release > ci-out/aab.log 2>&1; C=$?
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | tail -1)/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk > ci-out/signer.log 2>&1
+          echo "analyze=$A test=$T apk=$B aab=$C" > ci-out/status.txt
           cp ci_screens/shots/*.png ci-out/ 2>/dev/null
-          cp pubspec.lock ci-out/
-          [ $A -eq 0 ] && [ $T -eq 0 ] && [ $B -eq 0 ]
+          [ $A -eq 0 ] && [ $T -eq 0 ] && [ $B -eq 0 ] && [ $C -eq 0 ]
 
       - name: Publish results
         if: always()
@@ -63,3 +57,13 @@ jobs:
           git add -A
           git commit -qm "Results for ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign

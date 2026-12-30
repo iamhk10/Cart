@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// Shows one snackbar at a time, replacing any that is already visible.
 void showSnack(
@@ -19,6 +21,37 @@ void showSnack(
           : SnackBarAction(label: actionLabel, onPressed: onAction),
     ),
   );
+}
+
+Future<void> copyText(
+  BuildContext context,
+  String text,
+  String message,
+) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) showSnack(context, message);
+}
+
+/// Opens the system share sheet, copying instead if sharing is unavailable.
+Future<void> shareText(
+  BuildContext context,
+  String text,
+  String copiedMessage,
+) async {
+  // iPad needs to know where to anchor the share popover.
+  final RenderObject? box = context.findRenderObject();
+  try {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        sharePositionOrigin: box is RenderBox
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
+      ),
+    );
+  } catch (_) {
+    if (context.mounted) await copyText(context, text, copiedMessage);
+  }
 }
 
 Future<bool> confirmDialog(

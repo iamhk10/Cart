@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only used to load product photos when an imageUrl is set. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="cart"
+        android:label="Cart"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -3,6 +3,7 @@ import 'package:cart/data/catalog.dart';
 import 'package:cart/models/cart_item.dart';
 import 'package:cart/models/product.dart';
 import 'package:cart/providers/cart_provider.dart';
+import 'package:cart/providers/user_provider.dart';
 import 'package:cart/screens/checkout_screen.dart';
 import 'package:cart/utils/constants.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,5 +72,15 @@ void main() {
     await shot('09_confirmation');
     await tapAndSettle(tester, find.text('Track Order'));
     await shot('10_tracking');
+    await back();
+    appContext(tester).read<UserProvider>().setThemeMode(ThemeMode.dark);
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    await shot('11_dark_home');
+    await tester.tap(find.text('Account').last);
+    await tester.pumpAndSettle();
+    await shot('12_dark_account');
+    await open(tester, Routes.cart);
+    await shot('13_dark_cart');
   });
 }
