@@ -56,10 +56,15 @@ class CartControl extends StatelessWidget {
           onPressed: () => target == null
               ? showVariantSheet(context, product)
               : _add(context, target),
-          child: Text(
-            target == null ? 'Add · ${product.variants.length} options' : 'Add',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          // Shrinks on narrow cards instead of cutting the label off.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              target == null
+                  ? 'Add · ${product.variants.length} options'
+                  : 'Add',
+              maxLines: 1,
+            ),
           ),
         ),
       );

@@ -44,6 +44,10 @@ class TagBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Lighten on dark surfaces so the label stays readable.
+    final Color color = Theme.of(context).brightness == Brightness.dark
+        ? Color.lerp(this.color, AppColors.onStrong, 0.4)!
+        : this.color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
