@@ -1,0 +1,32 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+
+::group::✅ Passing tests
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: catalog has 20 to 24 complete products across 6 categories
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: pricing CART10 is capped at 300
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: pricing minimum order rules
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: pricing delivery thresholds and FREEBUY
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: pricing coins are capped at 10% and the bill adds up
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: validators
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: pincode zones
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: providers cart respects stock and survives a restart
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: providers invalid coupons are rejected
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: providers coins are redeemed, refunded and earned
+✅ /home/runner/work/Cart/Cart/test/logic_test.dart: providers search filters and sorts
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: search, add to cart, coupon, checkout and track
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: Buy Now keeps the cart and pays by UPI
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: card details are validated and COD is blocked when needed
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: address add, profile edit, wishlist and reset
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: search filters, no results and recent searches
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: no layout errors at 320dp, text x1.0
+✅ /home/runner/work/Cart/Cart/test/widget_test.dart: no layout errors at 360dp, text x1.3
+::endgroup::
+
+🎉 18 tests passed.
